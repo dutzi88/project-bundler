@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ – Projekt-Snapshot</title>
+<style>
+:root {
+  --bg: #ffffff; --bg-soft: #f6f8fa; --bg-hover: #eaeef2; --border: #d0d7de; --text: #1f2328;
+  --muted: #59636e; --accent: #0b5cad; --accent-soft: #ddeafa; --mark: #fff3a3; --code-bg: #f6f8fa;
+  --hl-kw: #8250df; --hl-dt: #953800; --hl-num: #0550ae; --hl-str: #0a3069; --hl-com: #6e7781;
+  --hl-fn: #6639ba; --hl-imp: #cf222e; --hl-bu: #116329;
+  --sidebar-w: 320px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1419; --bg-soft: #161b22; --bg-hover: #1f2630; --border: #30363d; --text: #e6edf3;
+    --muted: #9198a1; --accent: #5aa6f5; --accent-soft: #15304f; --mark: #6b5a12; --code-bg: #161b22;
+    --hl-kw: #d2a8ff; --hl-dt: #ffa657; --hl-num: #79c0ff; --hl-str: #a5d6ff; --hl-com: #8b949e;
+    --hl-fn: #d2a8ff; --hl-imp: #ff7b72; --hl-bu: #7ee787;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1419; --bg-soft: #161b22; --bg-hover: #1f2630; --border: #30363d; --text: #e6edf3;
+  --muted: #9198a1; --accent: #5aa6f5; --accent-soft: #15304f; --mark: #6b5a12; --code-bg: #161b22;
+  --hl-kw: #d2a8ff; --hl-dt: #ffa657; --hl-num: #79c0ff; --hl-str: #a5d6ff; --hl-com: #8b949e;
+  --hl-fn: #d2a8ff; --hl-imp: #ff7b72; --hl-bu: #7ee787;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+a { color: var(--accent); }
+.app { display: flex; height: 100vh; }
+
+/* ---------- Sidebar ---------- */
+aside {
+  width: var(--sidebar-w); flex: none; display: flex; flex-direction: column;
+  background: var(--bg-soft); border-right: 1px solid var(--border); min-height: 0;
+}
+.brand { padding: 16px 16px 10px; border-bottom: 1px solid var(--border); }
+.brand a { color: var(--text); text-decoration: none; font-weight: 650; font-size: 16px; line-height: 1.3; display: block; }
+.brand .ver { color: var(--muted); font-size: 12px; margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.search { padding: 10px 16px; border-bottom: 1px solid var(--border); position: relative; }
+.search input {
+  width: 100%; padding: 7px 34px 7px 10px; font: inherit; font-size: 14px; color: var(--text);
+  background: var(--bg); border: 1px solid var(--border); border-radius: 6px; outline: none;
+}
+.search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search kbd { position: absolute; right: 24px; top: 17px; font-size: 11px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; background: var(--bg-soft); }
+.nav { overflow-y: auto; flex: 1; padding: 6px 10px 24px; min-height: 0; }
+.nav h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 6px 4px; font-weight: 600; }
+.nav a.item {
+  display: block; padding: 4px 8px; border-radius: 5px; color: var(--text); text-decoration: none;
+  font-size: 13.5px; line-height: 1.4; overflow-wrap: anywhere;
+}
+.nav a.item:hover { background: var(--bg-hover); }
+.nav a.item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav a.item small { display: block; color: var(--muted); font-size: 11.5px; font-weight: normal; }
+.nav details > summary {
+  list-style: none; cursor: pointer; padding: 3px 8px; border-radius: 5px; font-size: 13.5px; user-select: none;
+}
+.nav details > summary::-webkit-details-marker { display: none; }
+.nav details > summary::before { content: "▸"; display: inline-block; width: 14px; color: var(--muted); transition: transform .12s; }
+.nav details[open] > summary::before { transform: rotate(90deg); }
+.nav details > summary:hover { background: var(--bg-hover); }
+.nav .children { padding-left: 12px; border-left: 1px solid var(--border); margin-left: 14px; }
+.nav .tree a.item { padding: 2px 8px; font-size: 13px; }
+.nav .tree a.item.bin { color: var(--muted); }
+.result-snippet { display: block; font-size: 12px; color: var(--muted); font-weight: normal; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.result-count { float: right; font-size: 11px; color: var(--muted); font-weight: normal; }
+.side-foot { border-top: 1px solid var(--border); padding: 10px 16px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.side-foot .grow { flex: 1; }
+
+/* ---------- Main ---------- */
+main { flex: 1; min-width: 0; overflow-y: auto; scroll-padding-top: 70px; }
+.topbar {
+  position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(6px); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px; padding: 10px 28px; min-height: 52px;
+}
+.crumb { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crumb b { color: var(--text); font-weight: 600; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+button, .btn {
+  font: inherit; font-size: 13px; cursor: pointer; padding: 5px 11px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--bg-soft); color: var(--text); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+button:hover, .btn:hover { background: var(--bg-hover); }
+button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+#menu { display: none; }
+article { padding: 28px 40px 80px; max-width: 1000px; }
+article.wide { max-width: none; }
+
+/* ---------- Overview ---------- */
+.hero .kicker { text-transform: uppercase; letter-spacing: .1em; font-size: 12px; color: var(--accent); font-weight: 700; }
+.hero h1 { font-size: 32px; line-height: 1.2; margin: 6px 0 8px; border: none; }
+.hero p.desc { font-size: 17px; color: var(--muted); margin: 0 0 14px; }
+.meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; font-size: 14px; margin: 18px 0 26px; }
+.meta dt { color: var(--muted); }
+.meta dd { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 8px 0 30px; }
+.card { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; background: var(--bg-soft); }
+.card h3 { margin: 0 0 6px; font-size: 15px; }
+.card p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+.card ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+.card .btn { margin-top: 2px; }
+.notice { border: 1px solid var(--border); border-left: 4px solid #d29922; border-radius: 6px; padding: 10px 14px; font-size: 13.5px; background: var(--bg-soft); margin: 16px 0; }
+.doclist { list-style: none; padding: 0; margin: 0 0 30px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.doclist li + li { border-top: 1px solid var(--border); }
+.doclist a { display: flex; justify-content: space-between; gap: 14px; padding: 9px 14px; text-decoration: none; color: var(--text); }
+.doclist a:hover { background: var(--bg-hover); }
+.doclist span.p { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+.sec-title { font-size: 13px !important; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border: none !important; margin: 30px 0 10px !important; }
+
+/* ---------- Markdown ---------- */
+.markdown { overflow-wrap: break-word; }
+.markdown h1, .markdown h2 { border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+.markdown h1 { font-size: 2em; margin: .2em 0 .6em; line-height: 1.25; }
+.markdown h2 { font-size: 1.5em; margin: 1.6em 0 .6em; }
+.markdown h3 { font-size: 1.2em; margin: 1.4em 0 .5em; }
+.markdown h4, .markdown h5, .markdown h6 { margin: 1.2em 0 .4em; }
+.markdown img { max-width: 100%; }
+.markdown table { border-collapse: collapse; display: block; overflow-x: auto; margin: 1em 0; }
+.markdown th, .markdown td { border: 1px solid var(--border); padding: 6px 12px; text-align: left; vertical-align: top; }
+.markdown th { background: var(--bg-soft); }
+.markdown tr:nth-child(2n) td { background: color-mix(in srgb, var(--bg-soft) 50%, transparent); }
+.markdown blockquote { margin: 1em 0; padding: 0 1em; border-left: 4px solid var(--border); color: var(--muted); }
+.markdown hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
+.markdown li + li { margin-top: .2em; }
+.markdown input[type=checkbox] { margin-right: .4em; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .87em; }
+:not(pre) > code { background: var(--code-bg); border: 1px solid var(--border); padding: .1em .35em; border-radius: 4px; }
+pre {
+  background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px;
+  overflow-x: auto; font-size: 13px; line-height: 1.5; margin: 1em 0; tab-size: 4;
+}
+pre code { font-size: 1em; }
+.pre-wrap { position: relative; }
+.pre-wrap > .copy { position: absolute; top: 8px; right: 8px; opacity: 0; transition: opacity .15s; padding: 3px 8px; font-size: 12px; }
+.pre-wrap:hover > .copy, .pre-wrap > .copy:focus { opacity: 1; }
+div.sourceCode { margin: 0; }
+pre code > span > a:empty { display: none; }
+
+/* Code-Ansicht mit Zeilennummern */
+.code pre { margin: 0; padding: 12px 0; border-radius: 8px; }
+.code pre code { display: block; min-width: max-content; }
+.code.wrap pre code { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code pre code { counter-reset: ln; }
+.code pre code > span { counter-increment: ln; display: block; padding-right: 16px; }
+.code pre code > span::before {
+  content: counter(ln); display: inline-block; width: 3.6em; padding-right: 1em; margin-right: 1em;
+  text-align: right; color: var(--muted); opacity: .7; border-right: 1px solid var(--border); user-select: none;
+}
+.code.wrap pre code > span { padding-left: 4.6em; text-indent: -4.6em; }
+.code pre code > span:target, .code pre code > span.hl-line { background: var(--accent-soft); }
+.fileinfo { color: var(--muted); font-size: 13px; margin: -4px 0 14px; }
+.binary { border: 1px dashed var(--border); border-radius: 10px; padding: 30px; text-align: center; color: var(--muted); }
+.binary img { max-width: 100%; max-height: 70vh; background: repeating-conic-gradient(var(--bg-soft) 0 25%, var(--bg) 0 50%) 50% / 20px 20px; border-radius: 6px; margin-bottom: 14px; }
+.tree-view { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; white-space: pre; overflow-x: auto; background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; }
+.tree-view a { text-decoration: none; }
+.tree-view a:hover { text-decoration: underline; }
+.tree-view .bin { color: var(--muted); }
+.tree-view .sz { color: var(--muted); opacity: .75; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 50px; border-top: 1px solid var(--border); padding-top: 18px; }
+.pager a { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; text-decoration: none; color: var(--text); }
+.pager a:hover { border-color: var(--accent); }
+.pager a small { display: block; color: var(--muted); font-size: 12px; }
+.pager a.next { text-align: right; }
+mark { background: var(--mark); color: inherit; border-radius: 2px; }
+
+/* Syntax-Highlighting (pandoc/skylighting) */
+code span.kw, code span.cf { color: var(--hl-kw); font-weight: 600; }
+code span.dt, code span.va { color: var(--hl-dt); }
+code span.dv, code span.bn, code span.fl, code span.cn, code span.at { color: var(--hl-num); }
+code span.ch, code span.st, code span.vs, code span.ss, code span.sc { color: var(--hl-str); }
+code span.co, code span.do, code span.cv, code span.an, code span.in { color: var(--hl-com); font-style: italic; }
+code span.fu { color: var(--hl-fn); }
+code span.im, code span.pp, code span.al, code span.er { color: var(--hl-imp); }
+code span.bu, code span.ex { color: var(--hl-bu); }
+code span.op { color: var(--muted); }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 860px) {
+  aside { position: fixed; inset: 0 auto 0 0; z-index: 20; width: min(86vw, 340px); transform: translateX(-102%); transition: transform .2s; box-shadow: 0 0 30px rgba(0,0,0,.25); }
+  body.nav-open aside { transform: none; }
+  #menu { display: inline-flex; }
+  .topbar { padding: 8px 16px; }
+  article { padding: 20px 16px 60px; }
+  .hero h1 { font-size: 26px; }
+  .actions .opt { display: none; }
+}
+@media print {
+  aside, .topbar, .pager, .copy { display: none !important; }
+  main { overflow: visible; }
+  .app { display: block; height: auto; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar">
+    <div class="brand"><a href="#/" id="brand-title"></a><div class="ver" id="brand-ver"></div></div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Dateien &amp; Inhalte durchsuchen …" autocomplete="off" aria-label="Suche">
+      <kbd>/</kbd>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot"><span class="grow" id="foot-info"></span><button id="theme" title="Hell/Dunkel umschalten">◐</button></div>
+  </aside>
+  <main id="main">
+    <div class="topbar">
+      <button id="menu" aria-label="Navigation">☰</button>
+      <div class="crumb" id="crumb"></div>
+      <div class="actions" id="actions"></div>
+    </div>
+    <article id="view"></article>
+  </main>
+</div>
+
+<script id="snapshot-data" type="application/json">__SNAPSHOT_DATA__</script>
+<script>
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('snapshot-data').textContent);
+  var M = D.meta;
+  var FILES = new Map(D.files.map(function (f) { return [f.p, f]; }));
+  var DOCS = new Map(D.docs.map(function (d, i) { d.i = i; return [d.p, d]; }));
+  var IMG = /\.(png|jpe?g|gif|svg|webp|bmp|ico)$/i;
+  var $ = function (s) { return document.querySelector(s); };
+  var view = $('#view'), nav = $('#nav'), main = $('#main'), qInput = $('#q');
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function enc(p) { return p.split('/').map(encodeURIComponent).join('/'); }
+  function size(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(1) + ' MB';
+  }
+  function fmtDate(s) {
+    if (!s) return '';
+    var d = new Date(s);
+    return isNaN(d) ? s : d.toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' });
+  }
+  function baseName(p) { return p.slice(p.lastIndexOf('/') + 1); }
+
+  // ---------- Theme ----------
+  var THEMES = ['auto', 'light', 'dark'];
+  function applyTheme(t) {
+    if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', t);
+    $('#theme').title = 'Design: ' + { auto: 'System', light: 'Hell', dark: 'Dunkel' }[t];
+  }
+  var theme = 'auto';
+  try { theme = localStorage.getItem('snapshot-theme') || 'auto'; } catch (e) {}
+  applyTheme(theme);
+  $('#theme').onclick = function () {
+    theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
+    applyTheme(theme);
+    try { localStorage.setItem('snapshot-theme', theme); } catch (e) {}
+  };
+
+  // ---------- Clipboard ----------
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent; btn.textContent = 'Kopiert ✓';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove(); done();
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+
+  // ---------- Tree ----------
+  function buildTree() {
+    var root = { dirs: {}, files: [] };
+    D.files.forEach(function (f) {
+      var parts = f.p.split('/'), node = root;
+      for (var i = 0; i < parts.length - 1; i++) {
+        node = node.dirs[parts[i]] || (node.dirs[parts[i]] = { dirs: {}, files: [], path: parts.slice(0, i + 1).join('/') });
+      }
+      node.files.push(f);
+    });
+    return root;
+  }
+  var TREE = buildTree();
+  var collator = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
+  function sortedDirs(node) { return Object.keys(node.dirs).sort(collator.compare); }
+  function sortedFiles(node) { return node.files.slice().sort(function (a, b) { return collator.compare(baseName(a.p), baseName(b.p)); }); }
+
+  function navTree(node, depth) {
+    var out = '';
+    sortedDirs(node).forEach(function (name) {
+      var d = node.dirs[name];
+      out += '<details data-dir="' + esc(d.path) + '"><summary>' + esc(name) + '/</summary><div class="children">' + navTree(d, depth + 1) + '</div></details>';
+    });
+    sortedFiles(node).forEach(function (f) {
+      out += '<a class="item' + (f.k === 'bin' ? ' bin' : '') + '" href="#/' + esc(enc(f.p)) + '" data-path="' + esc(f.p) + '">' + esc(baseName(f.p)) + '</a>';
+    });
+    return out;
+  }
+
+  function treeView() {
+    var lines = ['<b>' + esc(M.name) + '/</b>'];
+    (function walk(node, prefix) {
+      var dirs = sortedDirs(node), files = sortedFiles(node), total = dirs.length + files.length, i = 0;
+      dirs.forEach(function (name) {
+        var last = ++i === total;
+        lines.push(esc(prefix + (last ? '└── ' : '├── ')) + esc(name) + '/');
+        walk(node.dirs[name], prefix + (last ? '    ' : '│   '));
+      });
+      files.forEach(function (f) {
+        var last = ++i === total;
+        lines.push(esc(prefix + (last ? '└── ' : '├── ')) +
+          '<a class="' + (f.k === 'bin' ? 'bin' : '') + '" href="#/' + esc(enc(f.p)) + '">' + esc(baseName(f.p)) + '</a>' +
+          '  <span class="sz">' + size(f.s) + '</span>');
+      });
+    })(TREE, '');
+    var total = D.files.reduce(function (a, f) { return a + f.s; }, 0);
+    setTop('Verzeichnisstruktur', [btn('Als Text kopieren', function (b) { copyText(D.tree, b); })]);
+    view.className = 'wide';
+    view.innerHTML = '<h1 style="margin-top:0">Verzeichnisstruktur</h1>' +
+      '<p class="fileinfo">' + D.files.length + ' Dateien · ' + size(total) + ' · Ordner <code>repo/</code> im Paket</p>' +
+      '<div class="tree-view">' + lines.join('\n') + '</div>';
+  }
+
+  // ---------- Navigation ----------
+  var navBase = '';
+  function renderNav() {
+    var out = '<h3>Start</h3>' +
+      '<a class="item" href="#/" data-path="">Übersicht</a>' +
+      '<a class="item" href="#/~tree" data-path="~tree">Verzeichnisstruktur</a>';
+    if (D.pdf) out += '<a class="item" href="Gesamtdokumentation.pdf" target="_blank" rel="noopener">Gesamtdokumentation.pdf ↗</a>';
+    if (D.docs.length) {
+      out += '<h3>Dokumentation</h3>';
+      D.docs.forEach(function (d) {
+        out += '<a class="item" href="#/' + esc(enc(d.p)) + '" data-path="' + esc(d.p) + '">' + esc(d.t) +
+          (d.t !== d.p ? '<small>' + esc(d.p) + '</small>' : '') + '</a>';
+      });
+    }
+    out += '<h3>Dateien (repo/)</h3><div class="tree">' + navTree(TREE, 0) + '</div>';
+    navBase = out;
+    nav.innerHTML = out;
+  }
+
+  function searchNav(q) {
+    var ql = q.toLowerCase(), hits = [];
+    D.files.forEach(function (f) {
+      var inPath = f.p.toLowerCase().indexOf(ql) !== -1;
+      var count = 0, first = -1, raw = f.r || '', low = raw.toLowerCase();
+      if (raw) {
+        var idx = low.indexOf(ql);
+        first = idx;
+        while (idx !== -1 && count < 999) { count++; idx = low.indexOf(ql, idx + ql.length); }
+      }
+      if (inPath || count) hits.push({ f: f, count: count, first: first, inPath: inPath });
+    });
+    hits.sort(function (a, b) { return (b.inPath - a.inPath) || (b.count - a.count); });
+    var out = '<h3>' + hits.length + ' Treffer für „' + esc(q) + '“</h3>';
+    hits.slice(0, 300).forEach(function (h) {
+      var snip = '';
+      if (h.first >= 0) {
+        var s = Math.max(0, h.first - 30), raw = h.f.r;
+        snip = (s > 0 ? '…' : '') + raw.slice(s, h.first + ql.length + 60).replace(/\s+/g, ' ');
+      }
+      var doc = DOCS.get(h.f.p);
+      out += '<a class="item" href="#/' + esc(enc(h.f.p)) + '" data-path="' + esc(h.f.p) + '">' +
+        (h.count ? '<span class="result-count">' + h.count + '×</span>' : '') +
+        esc(doc ? doc.t : h.f.p) + (doc ? '<small>' + esc(h.f.p) + '</small>' : '') +
+        (snip ? '<span class="result-snippet">' + esc(snip) + '</span>' : '') + '</a>';
+    });
+    if (hits.length > 300) out += '<p style="padding:0 8px;font-size:12px;color:var(--muted)">Nur die ersten 300 Treffer angezeigt.</p>';
+    if (!hits.length) out += '<p style="padding:0 8px;font-size:13px;color:var(--muted)">Keine Treffer.</p>';
+    nav.innerHTML = out;
+  }
+
+  var searchTimer;
+  qInput.addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      var q = qInput.value.trim();
+      if (q.length >= 2) searchNav(q); else nav.innerHTML = navBase;
+      markActive();
+      highlightTerms();
+    }, 120);
+  });
+  qInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { qInput.value = ''; qInput.dispatchEvent(new Event('input')); qInput.blur(); }
+    if (e.key === 'Enter') { var a = nav.querySelector('a.item[data-path]:not([data-path=""]):not([data-path="~tree"])'); if (a) location.hash = a.getAttribute('href'); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== qInput && !/input|textarea/i.test(document.activeElement.tagName)) {
+      e.preventDefault(); qInput.focus(); qInput.select();
+    }
+  });
+
+  function markActive() {
+    var cur = currentPath();
+    nav.querySelectorAll('a.item.active').forEach(function (a) { a.classList.remove('active'); });
+    nav.querySelectorAll('a.item[data-path]').forEach(function (a) {
+      if (a.getAttribute('data-path') === cur) {
+        a.classList.add('active');
+        var p = a.parentElement;
+        while (p && p !== nav) { if (p.tagName === 'DETAILS') p.open = true; p = p.parentElement; }
+      }
+    });
+    var act = nav.querySelector('.tree a.item.active') || nav.querySelector('a.item.active');
+    if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
+  }
+
+  // ---------- Search highlight in view ----------
+  function highlightTerms() {
+    view.querySelectorAll('mark.sh').forEach(function (m) {
+      var t = document.createTextNode(m.textContent); m.replaceWith(t);
+    });
+    view.normalize();
+    var q = qInput.value.trim().toLowerCase();
+    if (q.length < 2) return;
+    var walker = document.createTreeWalker(view, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    while ((n = walker.nextNode())) if (n.nodeValue.toLowerCase().indexOf(q) !== -1) nodes.push(n);
+    var made = 0, first = null;
+    nodes.forEach(function (node) {
+      if (made > 500) return;
+      var text = node.nodeValue, low = text.toLowerCase(), pos = 0, idx, frag = document.createDocumentFragment();
+      while ((idx = low.indexOf(q, pos)) !== -1 && made <= 500) {
+        frag.appendChild(document.createTextNode(text.slice(pos, idx)));
+        var m = document.createElement('mark'); m.className = 'sh'; m.textContent = text.slice(idx, idx + q.length);
+        frag.appendChild(m); if (!first) first = m; made++;
+        pos = idx + q.length;
+      }
+      frag.appendChild(document.createTextNode(text.slice(pos)));
+      node.replaceWith(frag);
+    });
+    if (first) first.scrollIntoView({ block: 'center' });
+  }
+
+  // ---------- Views ----------
+  function btn(label, fn, cls) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+    if (cls) b.className = cls;
+    b.onclick = function () { fn(b); };
+    return b;
+  }
+  function link(label, href, cls) {
+    var a = document.createElement('a'); a.className = 'btn' + (cls ? ' ' + cls : ''); a.textContent = label;
+    a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }
+  function setTop(crumbHtml, actions) {
+    $('#crumb').innerHTML = crumbHtml;
+    var box = $('#actions'); box.innerHTML = '';
+    (actions || []).forEach(function (a) { box.appendChild(a); });
+  }
+  function crumbFor(p) {
+    var i = p.lastIndexOf('/');
+    return 'repo/' + esc(p.slice(0, i + 1)) + '<b>' + esc(p.slice(i + 1)) + '</b>';
+  }
+
+  function enhanceCode(root) {
+    root.querySelectorAll('.markdown pre').forEach(function (pre) {
+      if (pre.parentElement.classList.contains('pre-wrap')) return;
+      var wrap = document.createElement('div'); wrap.className = 'pre-wrap';
+      pre.parentNode.insertBefore(wrap, pre); wrap.appendChild(pre);
+      var b = btn('Kopieren', function (b) { copyText(pre.innerText, b); }, 'copy');
+      wrap.appendChild(b);
+    });
+  }
+
+  function overview() {
+    var total = D.files.reduce(function (a, f) { return a + f.s; }, 0);
+    var rows = [
+      ['Version', M.version], ['Commit', M.commit], ['Commit-Datum', fmtDate(M.commit_date)],
+      ['Quelle', M.source_url ? '<a href="' + esc(M.source_url) + '" target="_blank" rel="noopener">' + esc(M.source_url) + '</a>' : ''],
+      ['Snapshot erstellt', fmtDate(M.created)], ['Umfang', D.files.length + ' Dateien · ' + size(total)]
+    ];
+    var h = '<div class="hero"><div class="kicker">Projekt-Snapshot</div><h1>' + esc(M.title) + '</h1>' +
+      (M.description ? '<p class="desc">' + esc(M.description) + '</p>' : '') +
+      '<dl class="meta">' + rows.filter(function (r) { return r[1]; }).map(function (r) {
+        return '<dt>' + r[0] + '</dt><dd>' + (r[0] === 'Quelle' ? r[1] : esc(r[1])) + '</dd>';
+      }).join('') + '</dl></div>';
+
+    h += '<div class="cards">' +
+      '<div class="card"><h3>📖 Lesen</h3><p>Alle Dokumente in logischer Reihenfolge, mit Inhaltsverzeichnis und Anhang – zum Durchlesen oder Drucken.</p>' +
+      (D.pdf ? '<a class="btn" href="Gesamtdokumentation.pdf" target="_blank" rel="noopener">Gesamtdokumentation.pdf öffnen</a>'
+             : '<p><em>In diesem Paket ist kein PDF enthalten.</em></p>') + '</div>' +
+      '<div class="card"><h3>🔎 Erkunden</h3><p>Diese Seite: Dokumentation lesen, Quellcode durchsuchen und Ausschnitte kopieren. Taste <kbd>/</kbd> startet die Suche.</p>' +
+      '<a class="btn" href="#/~tree">Verzeichnisstruktur</a></div>' +
+      '<div class="card"><h3>⚙️ Ausführen</h3><p>Die Originaldateien liegen im Ordner <code>repo/</code>. Installation ohne Internet:</p>' +
+      '<ul><li>Linux/macOS: <code>./install.sh</code></li><li>Windows: <code>install.ps1</code></li></ul></div>' +
+      '</div>';
+
+    if (D.deps && D.deps.length) {
+      h += '<h2 class="sec-title">Offline-Abhängigkeiten (deps/)</h2><ul>' + D.deps.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
+    }
+    if (D.excluded && D.excluded.length) {
+      h += '<div class="notice"><b>Hinweis:</b> ' + D.excluded.length + ' Datei(en), die wie Zugangsdaten aussehen, wurden nicht in den Snapshot übernommen: ' +
+        D.excluded.map(function (p) { return '<code>' + esc(p) + '</code>'; }).join(', ') + '</div>';
+    }
+    if (!D.pandoc) {
+      h += '<div class="notice">Beim Erstellen stand kein Markdown-Renderer zur Verfügung – Dokumente werden als Text angezeigt.</div>';
+    }
+    if (D.docs.length) {
+      h += '<h2 class="sec-title">Dokumentation</h2><ul class="doclist">' + D.docs.map(function (d) {
+        return '<li><a href="#/' + esc(enc(d.p)) + '"><span>' + esc(d.t) + '</span><span class="p">' + esc(d.p) + '</span></a></li>';
+      }).join('') + '</ul>';
+      var first = D.docs[0];
+      h += '<h2 class="sec-title">' + esc(first.p) + '</h2><div class="markdown">' + first.h + '</div>';
+    }
+    setTop('<b>Übersicht</b>', D.pdf ? [link('PDF', 'Gesamtdokumentation.pdf')] : []);
+    view.className = '';
+    view.innerHTML = h;
+    enhanceCode(view);
+  }
+
+  function docView(d, rawMode) {
+    var f = FILES.get(d.p);
+    var actions = [
+      btn(rawMode ? 'Gerendert' : 'Quelltext', function () { docView(d, !rawMode); highlightTerms(); }, 'opt'),
+      btn('Kopieren', function (b) { copyText(f.r, b); }),
+      link('Datei öffnen', 'repo/' + enc(d.p), 'opt')
+    ];
+    setTop(crumbFor(d.p), actions);
+    var prev = D.docs[d.i - 1], next = D.docs[d.i + 1];
+    var pager = '<div class="pager">' +
+      (prev ? '<a href="#/' + esc(enc(prev.p)) + '"><small>← Zurück</small>' + esc(prev.t) + '</a>' : '<span></span>') +
+      (next ? '<a class="next" href="#/' + esc(enc(next.p)) + '"><small>Weiter →</small>' + esc(next.t) + '</a>' : '<span></span>') +
+      '</div>';
+    view.className = rawMode ? 'wide' : '';
+    view.innerHTML = rawMode
+      ? '<div class="code">' + f.h + '</div>' + pager
+      : '<div class="markdown">' + d.h + '</div>' + pager;
+    enhanceCode(view);
+  }
+
+  var wrapLines = false;
+  function fileView(f, line) {
+    if (f.k === 'bin' || f.big) {
+      setTop(crumbFor(f.p), [link('Datei öffnen', 'repo/' + enc(f.p))]);
+      view.className = '';
+      view.innerHTML = '<div class="binary">' +
+        (IMG.test(f.p) ? '<img src="repo/' + esc(enc(f.p)) + '" alt="' + esc(f.p) + '"><br>' : '') +
+        (f.big ? 'Textdatei ist zu groß für die Vorschau (' + size(f.s) + ').' : 'Binärdatei · ' + size(f.s)) +
+        '<br><br><a class="btn" href="repo/' + esc(enc(f.p)) + '" target="_blank" rel="noopener">Im Ordner repo/ öffnen</a></div>';
+      return;
+    }
+    var lines = f.r ? f.r.split('\n').length : 0;
+    var actions = [
+      btn('Umbruch', function (b) { wrapLines = !wrapLines; b.classList.toggle('on', wrapLines); $('#view .code').classList.toggle('wrap', wrapLines); }, 'opt' + (wrapLines ? ' on' : '')),
+      btn('Kopieren', function (b) { copyText(f.r, b); }),
+      link('Datei öffnen', 'repo/' + enc(f.p), 'opt')
+    ];
+    setTop(crumbFor(f.p), actions);
+    view.className = 'wide';
+    view.innerHTML = '<p class="fileinfo">' + (f.l ? esc(f.l) + ' · ' : '') + lines + ' Zeilen · ' + size(f.s) + '</p>' +
+      '<div class="code' + (wrapLines ? ' wrap' : '') + '">' + f.h + '</div>';
+    if (line) {
+      var spans = view.querySelectorAll('.code pre code > span');
+      var el = spans[line - 1];
+      if (el) { el.classList.add('hl-line'); setTimeout(function () { el.scrollIntoView({ block: 'center' }); }, 0); }
+    }
+  }
+
+  function notFound(p) {
+    setTop('<b>Nicht gefunden</b>', []);
+    view.className = '';
+    view.innerHTML = '<h1>Nicht gefunden</h1><p>Die Datei <code>' + esc(p) + '</code> ist nicht im Snapshot enthalten.</p><p><a href="#/">Zur Übersicht</a></p>';
+  }
+
+  // ---------- Router ----------
+  function parseHash() {
+    var h = location.hash.slice(1);
+    if (!h || h === '/') return { path: '' };
+    if (h.charAt(0) !== '/') return null; // Sprungmarke innerhalb der Seite
+    h = h.slice(1);
+    var frag = '', i = h.indexOf('#');
+    if (i !== -1) { frag = h.slice(i + 1); h = h.slice(0, i); }
+    var path;
+    try { path = decodeURIComponent(h); } catch (e) { path = h; }
+    return { path: path, frag: frag };
+  }
+  function currentPath() { var r = parseHash(); return r ? r.path : ''; }
+
+  function route() {
+    var r = parseHash();
+    if (!r) return;
+    document.body.classList.remove('nav-open');
+    if (r.path === '') overview();
+    else if (r.path === '~tree') treeView();
+    else if (DOCS.has(r.path)) docView(DOCS.get(r.path), false);
+    else if (FILES.has(r.path)) {
+      var m = /^L(\d+)$/.exec(r.frag);
+      fileView(FILES.get(r.path), m ? +m[1] : 0);
+    } else notFound(r.path);
+
+    document.title = r.path === '' ? M.title + ' – Projekt-Snapshot'
+      : (r.path === '~tree' ? 'Verzeichnisstruktur' : baseName(r.path)) + ' – ' + M.title;
+    markActive();
+    var target = null;
+    if (r.frag && !/^L\d+$/.test(r.frag)) {
+      try { target = document.getElementById(decodeURIComponent(r.frag)); } catch (e) {}
+    }
+    if (target) target.scrollIntoView();
+    else if (!/^L\d+$/.test(r.frag)) main.scrollTop = 0;
+    highlightTerms();
+  }
+
+  // Interne Sprungmarken (#abschnitt) im Dokument abfangen, damit das Routing erhalten bleibt
+  view.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var href = a.getAttribute('href');
+    if (href.charAt(1) === '/') return;
+    e.preventDefault();
+    var id = decodeURIComponent(href.slice(1));
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  $('#menu').onclick = function () { document.body.classList.toggle('nav-open'); };
+  main.addEventListener('click', function (e) {
+    if (document.body.classList.contains('nav-open') && !e.target.closest('#menu')) document.body.classList.remove('nav-open');
+  });
+
+  // ---------- Init ----------
+  $('#brand-title').textContent = M.title;
+  $('#brand-ver').textContent = [M.version, M.commit_short].filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' · ');
+  $('#foot-info').textContent = 'Snapshot ' + fmtDate(M.created);
+  renderNav();
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

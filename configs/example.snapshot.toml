@@ -1,0 +1,42 @@
+# Konfiguration eines Snapshots (alle Angaben optional).
+#
+# Ablage entweder im Projekt-Repo als `.snapshot.toml` oder zentral hier als
+# `configs/<repo-name>.snapshot.toml` (zentral hat Vorrang, Projekt-Repo bleibt unberuehrt).
+
+title = "Foerdersteuerung Halle 3"          # Default: erstes H1 der README
+description = "Steuerung und Visualisierung der Foerderanlage, Stand Projektabschluss."
+# name = "foerdersteuerung"                 # Paketname, Default: Repo-Name
+
+[snapshot]
+# Nicht in repo/ uebernehmen (gitignore-aehnliche Muster). Default: [".github/"]
+exclude = [".github/", "testdata/raw/"]
+# Dateien, die wie Secrets aussehen (.env, *.key, ...), werden standardmaessig ausgeschlossen.
+# Bewusst freigeben:
+allow = []
+
+[docs]
+# Reihenfolge der Dokumente in START.html und PDF. Nicht erfasste .md-Dateien folgen alphabetisch.
+order = ["README.md", "docs/", "CHANGELOG.md"]
+exclude = ["docs/archiv/"]
+
+[pdf]
+enabled = true
+# Welche Nicht-Markdown-Dateien im PDF-Anhang abgedruckt werden
+appendix_include = ["src/", "scripts/", "*.toml", "*.yaml", "*.yml", "*.ps1", "*.sh"]
+appendix_exclude = ["package-lock.json", "*.min.js"]
+appendix_max_bytes = 150000
+
+[html]
+max_file_bytes = 1000000      # groessere Textdateien nur als Link
+highlight_max_bytes = 300000  # bis zu dieser Groesse mit Syntax-Highlighting
+
+[deps]
+enabled = true
+python = true                  # requirements.txt bzw. pyproject.toml -> deps/python/
+python_platforms = ["win_amd64"]  # zusaetzlich Wheels fuer Windows laden
+python_version = "3.12"        # Zielversion fuer python_platforms
+npm = true                     # package.json + package-lock.json -> deps/npm-cache/
+# Eigene Befehle, laufen im Repo, $SNAPSHOT_DEPS_DIR zeigt auf deps/
+commands = [
+  # "curl -L -o \"$SNAPSHOT_DEPS_DIR/tool.zip\" https://example.com/tool.zip",
+]

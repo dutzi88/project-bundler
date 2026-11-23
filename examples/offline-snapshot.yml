@@ -1,0 +1,28 @@
+# Vorlage fuer ein Projekt-Repository: nach .github/workflows/offline-snapshot.yml kopieren
+# und OWNER durch den GitHub-Account bzw. die Organisation von project-bundler ersetzen.
+#
+# Ausloeser:
+#   - Release veroeffentlicht -> ZIP wird automatisch an das Release gehaengt
+#   - manuell ueber "Run workflow" -> ZIP liegt als Workflow-Artefakt bereit
+name: Offline-Snapshot
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # nur fuer den Release-Upload noetig
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Tags/Historie fuer Versionsangabe; der Snapshot selbst enthaelt keine Historie
+
+      - uses: OWNER/project-bundler@v1
+        # Optionale Eingaben:
+        # with:
+        #   title: "Foerdersteuerung Halle 3"
+        #   deps: "false"

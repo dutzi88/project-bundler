@@ -1,0 +1,7 @@
+# Abgeschlossene Projekte, die als Offline-Snapshot exportiert werden.
+# Format:  <owner/repo | git-url | lokaler Pfad>  [tag-oder-branch]
+#
+# Beispiele:
+# OWNER/foerdersteuerung   v1.4.0
+# OWNER/messdaten-auswertung
+# /projects/HomeMIND

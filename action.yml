@@ -1,0 +1,107 @@
+name: Offline-Snapshot
+description: >-
+  Bündelt ein Repository als Offline-Paket (START.html, Gesamtdokumentation.pdf,
+  repo/, deps/, install.sh/install.ps1) und hängt das ZIP optional an ein Release.
+author: project-bundler
+
+inputs:
+  repo-path:
+    description: Pfad zum ausgecheckten Repository
+    default: "."
+  output-dir:
+    description: Zielverzeichnis für Paket und ZIP
+    default: snapshot-dist
+  name:
+    description: Paketname (Default Repository-Name)
+    default: ""
+  title:
+    description: Titel in HTML/PDF (Default erstes H1 der README)
+    default: ""
+  version:
+    description: Versionsbezeichnung (Default Tag bzw. git describe)
+    default: ""
+  config:
+    description: Alternative Konfigurationsdatei (Default <repo>/.snapshot.toml)
+    default: ""
+  pdf:
+    description: Gesamtdokumentation.pdf erzeugen (Fehler, wenn das nicht klappt)
+    default: "true"
+  deps:
+    description: Offline-Abhängigkeiten nach deps/ laden
+    default: "true"
+  upload-artifact:
+    description: ZIP als Workflow-Artefakt hochladen
+    default: "true"
+  retention-days:
+    description: Aufbewahrung des Artefakts in Tagen
+    default: "90"
+  attach-to-release:
+    description: "ZIP an Release hängen: auto (nur bei release-Event), true, false"
+    default: auto
+  token:
+    description: Token für den Release-Upload
+    default: ${{ github.token }}
+
+outputs:
+  package-name:
+    description: Name des Paketordners (<name>-snapshot)
+    value: ${{ steps.build.outputs.package-name }}
+  package-dir:
+    description: Pfad zum Paketordner
+    value: ${{ steps.build.outputs.package-dir }}
+  zip-path:
+    description: Pfad zum ZIP-Archiv
+    value: ${{ steps.build.outputs.zip-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Werkzeuge installieren (pandoc, WeasyPrint)
+      shell: bash
+      run: |
+        if ! command -v pandoc >/dev/null || ! command -v weasyprint >/dev/null; then
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq pandoc weasyprint fonts-dejavu-core >/dev/null
+        fi
+        pandoc --version | head -1
+        weasyprint --version
+
+    - name: Snapshot bauen
+      id: build
+      shell: bash
+      env:
+        IN_REPO: ${{ inputs.repo-path }}
+        IN_OUT: ${{ inputs.output-dir }}
+        IN_NAME: ${{ inputs.name }}
+        IN_TITLE: ${{ inputs.title }}
+        IN_VERSION: ${{ inputs.version }}
+        IN_CONFIG: ${{ inputs.config }}
+        IN_PDF: ${{ inputs.pdf }}
+        IN_DEPS: ${{ inputs.deps }}
+      run: |
+        args=(--repo "$IN_REPO" --out "$IN_OUT" --zip --force)
+        [ -n "$IN_NAME" ] && args+=(--name "$IN_NAME")
+        [ -n "$IN_TITLE" ] && args+=(--title "$IN_TITLE")
+        [ -n "$IN_VERSION" ] && args+=(--version "$IN_VERSION")
+        [ -n "$IN_CONFIG" ] && args+=(--config "$IN_CONFIG")
+        if [ "$IN_PDF" = "true" ]; then args+=(--require-pdf); else args+=(--no-pdf); fi
+        [ "$IN_DEPS" = "true" ] || args+=(--no-deps)
+        python3 "$GITHUB_ACTION_PATH/bundler/build_snapshot.py" "${args[@]}"
+
+    - name: Artefakt hochladen
+      if: inputs.upload-artifact == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ steps.build.outputs.package-name }}
+        path: ${{ steps.build.outputs.zip-path }}
+        retention-days: ${{ inputs.retention-days }}
+        compression-level: 0
+
+    - name: An Release anhängen
+      if: inputs.attach-to-release == 'true' || (inputs.attach-to-release == 'auto' && github.event_name == 'release')
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        ZIP: ${{ steps.build.outputs.zip-path }}
+      run: gh release upload "$TAG" "$ZIP" --clobber --repo "$GITHUB_REPOSITORY"

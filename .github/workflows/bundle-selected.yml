@@ -1,0 +1,36 @@
+# Zentraler Export: buendelt alle in repos.txt gelisteten Projekte.
+# Fuer private Repos ein Fine-grained PAT mit Leserecht ("Contents: read") auf die
+# betreffenden Repos als Secret BUNDLER_TOKEN hinterlegen.
+name: Ausgewaehlte Repos buendeln
+
+on:
+  workflow_dispatch:
+    inputs:
+      list:
+        description: Repo-Liste
+        default: repos.txt
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Werkzeuge installieren
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq pandoc weasyprint fonts-dejavu-core >/dev/null
+
+      - name: Repos buendeln
+        env:
+          GH_TOKEN: ${{ secrets.BUNDLER_TOKEN || github.token }}
+          BUNDLER_ARGS: --require-pdf
+        run: ./bundle-repos.sh "${{ inputs.list }}" exports
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-snapshots
+          path: exports/*.zip
+          retention-days: 90
+          compression-level: 0

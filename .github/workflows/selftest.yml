@@ -1,0 +1,35 @@
+# Testet die Action am eigenen Repository und haengt bei Releases den Snapshot an.
+name: Selbsttest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Snapshot erzeugen
+        id: snap
+        uses: ./
+
+      - name: Paket pruefen
+        env:
+          PKG: ${{ steps.snap.outputs.package-dir }}
+        run: |
+          for f in START.html Gesamtdokumentation.pdf install.sh install.ps1 MANIFEST.sha256 snapshot.json repo/README.md; do
+            test -s "$PKG/$f" || { echo "fehlt: $f"; exit 1; }
+          done
+          test ! -e "$PKG/repo/.git"
+          (cd "$PKG" && sha256sum -c --quiet MANIFEST.sha256)
+          echo "Paket ok: $PKG"
