@@ -9,7 +9,7 @@ Das Repository ist zugleich eine Composite Action. Einbinden mit
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: OWNER/project-bundler@v1
+- uses: dutzi88/project-bundler@v1
 ```
 
 | Eingabe | Vorgabe | Bedeutung |
@@ -25,8 +25,14 @@ Das Repository ist zugleich eine Composite Action. Einbinden mit
 
 Ausgaben: `package-name`, `package-dir`, `zip-path`.
 
-Für den Release-Upload braucht der Job `permissions: contents: write`. Damit `@v1` funktioniert,
-muss dieses Repo auf GitHub liegen und einen Tag `v1` haben (bzw. `@main` verwenden).
+Für den Release-Upload braucht der Job `permissions: contents: write`. `@v1` zeigt auf den
+gleichnamigen Tag in `dutzi88/project-bundler`; nach Änderungen den Tag nachziehen
+(`git tag -f v1 && git push -f origin v1`) oder `@main` verwenden.
+
+Das Repo ist privat. Damit andere eigene Repos die Action nutzen dürfen, ist unter
+*Settings → Actions → General → Access* „Accessible from repositories owned by the user“ gesetzt.
+Repos anderer Accounts oder Organisationen (z. B. beim Arbeitgeber) können eine private Action nicht
+verwenden; dort den zentralen Export nutzen oder das Repo dorthin kopieren.
 
 ## Zentraler Export (mehrere Repos)
 

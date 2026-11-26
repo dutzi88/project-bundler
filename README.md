@@ -45,7 +45,7 @@ Die ZIPs kommen dann als Workflow-Artefakt.
 ### Variante B: im Projekt-Repo bei jedem Release
 
 [`examples/offline-snapshot.yml`](examples/offline-snapshot.yml) nach `.github/workflows/` des Projekts
-kopieren und `OWNER` ersetzen. Bei jedem veröffentlichten Release hängt die Action
+kopieren. Bei jedem veröffentlichten Release hängt die Action
 `<repo>-snapshot.zip` an das Release.
 
 ### Variante C: einzelnes Repo lokal

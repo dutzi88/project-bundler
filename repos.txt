@@ -2,6 +2,6 @@
 # Format:  <owner/repo | git-url | lokaler Pfad>  [tag-oder-branch]
 #
 # Beispiele:
-# OWNER/foerdersteuerung   v1.4.0
-# OWNER/messdaten-auswertung
+# dutzi88/foerdersteuerung   v1.4.0
+# dutzi88/messdaten-auswertung
 # /projects/HomeMIND

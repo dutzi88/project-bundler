@@ -1,5 +1,5 @@
 # Vorlage fuer ein Projekt-Repository: nach .github/workflows/offline-snapshot.yml kopieren
-# und OWNER durch den GitHub-Account bzw. die Organisation von project-bundler ersetzen.
+# (Action liegt unter dutzi88/project-bundler).
 #
 # Ausloeser:
 #   - Release veroeffentlicht -> ZIP wird automatisch an das Release gehaengt
@@ -21,7 +21,7 @@ jobs:
         with:
           fetch-depth: 0  # Tags/Historie fuer Versionsangabe; der Snapshot selbst enthaelt keine Historie
 
-      - uses: OWNER/project-bundler@v1
+      - uses: dutzi88/project-bundler@v1
         # Optionale Eingaben:
         # with:
         #   title: "Foerdersteuerung Halle 3"
