@@ -29,10 +29,9 @@ Für den Release-Upload braucht der Job `permissions: contents: write`. `@v1` ze
 gleichnamigen Tag in `dutzi88/project-bundler`; nach Änderungen den Tag nachziehen
 (`git tag -f v1 && git push -f origin v1`) oder `@main` verwenden.
 
-Das Repo ist privat. Damit andere eigene Repos die Action nutzen dürfen, ist unter
-*Settings → Actions → General → Access* „Accessible from repositories owned by the user“ gesetzt.
-Repos anderer Accounts oder Organisationen (z. B. beim Arbeitgeber) können eine private Action nicht
-verwenden; dort den zentralen Export nutzen oder das Repo dorthin kopieren.
+Das Repo ist öffentlich, die Action kann also aus jedem Repo verwendet werden, auch aus privaten
+Repos und aus Organisationen wie der des Arbeitgebers. Inhalte der Projekte verlassen dabei das
+jeweilige Repo nicht: Die Action läuft im Workflow des Projekts, nur ihr Code kommt von hier.
 
 ## Zentraler Export (mehrere Repos)
 
