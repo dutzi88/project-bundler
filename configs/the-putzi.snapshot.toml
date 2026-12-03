@@ -1,0 +1,40 @@
+# Snapshot-Konfiguration fuer THE_Putzi
+
+[snapshot]
+# Alte LogicLab-Backups und Build-Artefakte aus input/ nicht in den Snapshot uebernehmen;
+# die oeffenbaren Projektdateien (*.plcprj, LLSketch/, Schaltplan-PDFs) bleiben erhalten.
+exclude = [
+  ".github/",
+  ".agents/",
+  "input/*/PreviousVersions/",
+  "input/*/Build/",
+  "input/*/Download/",
+]
+
+[docs]
+order = [
+  "README.md",
+  "docs/01_hardware_konzept.md",
+  "docs/02_prozess_und_betrieb.md",
+  "docs/03_engineering_learnings_und_v2.md",
+  "docs/04_wifi_ap_bedienung.md",
+  "docs/05_installation_arduino_plc_ide.md",
+  "docs/Putzi_Gesamtaufbau_Standalone.md",
+  "software/",
+  "reports/",
+]
+
+[pdf]
+enabled = true
+# Grosse LogicLab-XML-Projektdateien bleiben in repo/input/, werden aber nicht im PDF-Anhang abgedruckt
+# (die sauber extrahierten .st- und .ino-Quellen unter software/ erscheinen im Anhang).
+appendix_exclude = [
+  "*.plcprj",
+  "*.imgx",
+  "*.wkpx",
+  "*.crc",
+  "*.svg",
+  "*.min.js",
+  "*.min.css",
+  "*.map",
+]

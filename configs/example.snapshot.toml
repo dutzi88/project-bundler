@@ -8,8 +8,8 @@ description = "Steuerung und Visualisierung der Foerderanlage, Stand Projektabsc
 # name = "foerdersteuerung"                 # Paketname, Default: Repo-Name
 
 [snapshot]
-# Nicht in repo/ uebernehmen (gitignore-aehnliche Muster). Default: [".github/"]
-exclude = [".github/", "testdata/raw/"]
+# Nicht in repo/ uebernehmen (gitignore-aehnliche Muster). Default: [".github/", ".agents/"]
+exclude = [".github/", ".agents/", "testdata/raw/"]
 # Dateien, die wie Secrets aussehen (.env, *.key, ...), werden standardmaessig ausgeschlossen.
 # Bewusst freigeben:
 allow = []

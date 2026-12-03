@@ -63,7 +63,7 @@ python3 bundler/build_snapshot.py --repo ../mein-projekt --out dist --zip
 ## Gut zu wissen
 
 - **Nur versionierte Dateien** (`git ls-files`) landen in `repo/`. Build-Artefakte, `node_modules` und
-  lokale Dateien bleiben draussen; `.github/` wird standardmässig ausgeschlossen.
+  lokale Dateien bleiben draussen; `.github/` und `.agents/` werden standardmässig ausgeschlossen.
 - **Secrets-Schutz:** Dateien wie `.env`, `*.key`, `*.pem`, `id_rsa*`, `.npmrc` werden nicht übernommen
   (Ausnahme: `*.example`, `*.sample`, `*.template`). Ausgeschlossene Dateien werden im Build-Log und
   in `START.html` aufgeführt. Freigabe über `[snapshot] allow`. Ein vollständiger Secret-Scan ist das

@@ -50,7 +50,7 @@ DEFAULT_CONFIG: dict = {
     "title": "",
     "description": "",
     "snapshot": {
-        "exclude": [".github/"],
+        "exclude": [".github/", ".agents/"],
         # Dateien, die wie Secrets aussehen, werden ausgeschlossen – ausser sie stehen hier.
         "allow": [],
     },

@@ -1,0 +1,14 @@
+# Snapshot-Konfiguration fuer THE_BW4c_Chas_Hoehenverstellung
+
+[snapshot]
+exclude = [".github/", ".agents/"]
+
+[docs]
+order = [
+  "README.md",
+  "docs/ARCHITECTURE.md",
+  "docs/WIRING_SCHEMA.md",
+  "docs/INSTALLATION_AND_FLASHING.md",
+  "docs/COMMISSIONING.md",
+  "firmware/",
+]

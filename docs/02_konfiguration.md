@@ -18,7 +18,7 @@ Vollständiges Beispiel: [`configs/example.snapshot.toml`](../configs/example.sn
 | `title` | erstes H1 der README | Titel in HTML und PDF |
 | `description` | leer | Untertitel auf Titelseite und Übersicht |
 | `name` | Repo-Name | Paketname `<name>-snapshot` |
-| `snapshot.exclude` | `[".github/"]` | nicht übernehmen |
+| `snapshot.exclude` | `[".github/", ".agents/"]` | nicht übernehmen |
 | `snapshot.allow` | `[]` | Secret-ähnliche Dateien trotzdem übernehmen |
 | `docs.order` | `["README.md", "docs/"]` | Reihenfolge der Dokumente, übrige folgen |
 | `docs.exclude` | `[]` | `.md`-Dateien, die nicht als Dokument erscheinen (bleiben in `repo/`) |
