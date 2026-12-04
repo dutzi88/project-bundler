@@ -1,0 +1,21 @@
+# Snapshot-Konfiguration fuer THE_Bruehkammerpresse (bruehkammerpresse)
+
+[snapshot]
+exclude = [".github/", ".agents/"]
+
+[docs]
+order = [
+  "README.md",
+  "docs/01_uebersicht.md",
+  "docs/02_mechanik-hydraulik.md",
+  "docs/03_elektrik-io.md",
+  "docs/04_sicherheit.md",
+  "docs/05_ablauf.md",
+  "docs/06_bedienung.md",
+  "docs/07_inbetriebnahme-wartung.md",
+  "docs/08_potenzielle-risiken.md",
+  "docs/offene-punkte.md",
+  "docs/quellen/",
+  "nodered/",
+  "revpi/",
+]
