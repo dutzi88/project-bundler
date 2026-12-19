@@ -27,7 +27,7 @@ function Invoke-Installer([string]$Package, [string]$Arguments = '') {
         cmd /c "powershell -ExecutionPolicy Bypass -File .\install.ps1 $Arguments > `"$log`" 2>&1"
         $code = $LASTEXITCODE
     } finally { Pop-Location }
-    $text = Get-Content -LiteralPath $log -Raw -Encoding Oem
+    $text = [IO.File]::ReadAllText($log, [Console]::OutputEncoding)
     Write-Host $text
     [pscustomobject]@{ Code = $code; Text = $text }
 }

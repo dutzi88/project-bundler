@@ -562,6 +562,15 @@ def copy_snapshot(snap: Snapshot, dest: Path) -> None:
         shutil.copy2(src, dst, follow_symlinks=True)
 
 
+def build_requirements(repo: Path) -> list[str]:
+    """Build-Abhaengigkeiten aus pyproject.toml (Vorgabe nach PEP 518: setuptools)."""
+    try:
+        data = tomllib.loads((repo / "pyproject.toml").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        data = {}
+    return list(data.get("build-system", {}).get("requires", ["setuptools>=40.8.0", "wheel"]))
+
+
 def collect_deps(snap: Snapshot, deps_dir: Path, args: argparse.Namespace) -> list[str]:
     cfg = snap.cfg["deps"]
     notes: list[str] = []
@@ -574,21 +583,25 @@ def collect_deps(snap: Snapshot, deps_dir: Path, args: argparse.Namespace) -> li
     # Python
     if cfg.get("python", True):
         target = deps_dir / "python"
-        pip = [args.python or sys.executable, "-m", "pip", "download", "--disable-pip-version-check", "-d", str(target)]
+        python = args.python or sys.executable
+        download = ["download", "--disable-pip-version-check", "-d", str(target)]
         sources: list[list[str]] = []
         if (repo / "requirements.txt").is_file():
             sources.append(["-r", str(repo / "requirements.txt")])
         elif (repo / "pyproject.toml").is_file() or (repo / "setup.py").is_file():
-            sources.append([str(repo)])
+            # Build-Backend mitnehmen: pip baut das Projekt beim Installieren, auch das muss offline gehen
+            sources.append([str(repo), *build_requirements(repo)])
         platforms = [None] + list(cfg.get("python_platforms") or [])
         for src in sources:
             for plat in platforms:
-                cmd = pip + src
+                cmd = [python, "-m", "pip", *download, *src]
                 label = "aktuelle Plattform"
                 if plat:
-                    cmd += ["--platform", plat, "--only-binary=:all:"]
-                    if cfg.get("python_version"):
-                        cmd += ["--python-version", str(cfg["python_version"])]
+                    version = str(cfg.get("python_version") or "")
+                    cmd = [python, str(HERE / "pip_for_platform.py"), plat, version, *download, *src,
+                           "--platform", plat, "--only-binary=:all:"]
+                    if version:
+                        cmd += ["--python-version", version]
                     label = plat
                 log(f"pip download ({label}) …")
                 try:
@@ -646,10 +659,20 @@ def collect_deps(snap: Snapshot, deps_dir: Path, args: argparse.Namespace) -> li
 
 
 def write_installers(snap: Snapshot, pkg: Path) -> None:
-    for name in ("install.sh", "install.ps1"):
-        text = (ASSETS / name).read_text(encoding="utf-8").replace("__PROJECT__", snap.meta["title"])
+    title = " ".join(snap.meta["title"].split())
+    # Der Titel stammt aus der README und darf $, Backticks und Anfuehrungszeichen enthalten.
+    # PowerShell behandelt auch typografische einfache Anfuehrungszeichen als String-Ende.
+    literals = {
+        "install.sh": "'" + title.replace("'", "'\\''") + "'",
+        "install.ps1": "'" + re.sub("(['\u2018\u2019\u201a\u201b])", r"\1\1", title) + "'",
+    }
+    for name, literal in literals.items():
+        text = (ASSETS / name).read_text(encoding="utf-8")
+        text = text.replace("__PROJECT_LITERAL__", literal).replace("__PROJECT__", title)
         out = pkg / name
-        out.write_text(text, encoding="utf-8", newline="\n" if name.endswith(".sh") else "\r\n")
+        # Windows PowerShell 5.1 liest Skripte ohne BOM als ANSI und verstuemmelt Umlaute
+        out.write_text(text, encoding="utf-8" if name.endswith(".sh") else "utf-8-sig",
+                       newline="\n" if name.endswith(".sh") else "\r\n")
         if name.endswith(".sh"):
             out.chmod(0o755)
 

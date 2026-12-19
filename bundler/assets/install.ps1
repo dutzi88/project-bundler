@@ -14,7 +14,8 @@ $Deps = Join-Path $Root 'deps'
 $env:SNAPSHOT_ROOT = $Root
 $env:SNAPSHOT_DEPS_DIR = $Deps
 
-Write-Host "==> Offline-Installation: __PROJECT__"
+$Project = __PROJECT_LITERAL__
+Write-Host "==> Offline-Installation: $Project"
 
 $ownInstaller = Join-Path $Repo 'install.ps1'
 if (Test-Path $ownInstaller) {

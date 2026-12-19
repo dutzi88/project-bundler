@@ -13,7 +13,8 @@ DEPS="$ROOT/deps"
 export SNAPSHOT_ROOT="$ROOT"
 export SNAPSHOT_DEPS_DIR="$DEPS"
 
-echo "==> Offline-Installation: __PROJECT__"
+PROJECT=__PROJECT_LITERAL__
+printf '==> Offline-Installation: %s\n' "$PROJECT"
 
 if [ -f "$REPO/install.sh" ]; then
   echo "==> Projekteigenes install.sh gefunden, fuehre es in repo/ aus"

@@ -77,6 +77,16 @@ sha256sum -c MANIFEST.sha256        # Linux
 shasum -a 256 -c MANIFEST.sha256    # macOS
 ```
 
+## Getestete Installation
+
+Der Workflow `selftest.yml` baut Snapshots der Testprojekte in `tests/fixtures/` unter Ubuntu und installiert
+sie unter `ubuntu-latest` und `windows-latest` (Windows PowerShell 5.1) ohne erreichbaren Paketindex:
+`requirements.txt`, `pyproject.toml`, npm, unter Windows auch ein projekteigenes `install.ps1` und Fehlerfälle.
+
+Python-Wheels passen nur zur Python-Version, für die sie geladen wurden. Ist auf dem Zielrechner eine andere
+Version Standard, vor der Installation `PYTHON` auf den passenden Interpreter setzen
+(`$env:PYTHON = "C:\Pfad\python.exe"` bzw. `PYTHON=python3.12 ./install.sh`).
+
 ## Fehlerbehebung
 
 | Symptom | Ursache / Lösung |
