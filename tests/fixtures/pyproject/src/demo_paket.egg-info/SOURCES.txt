@@ -1,0 +1,8 @@
+README.md
+pyproject.toml
+src/demo_paket/__init__.py
+src/demo_paket.egg-info/PKG-INFO
+src/demo_paket.egg-info/SOURCES.txt
+src/demo_paket.egg-info/dependency_links.txt
+src/demo_paket.egg-info/requires.txt
+src/demo_paket.egg-info/top_level.txt

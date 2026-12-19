@@ -33,3 +33,61 @@ jobs:
           test ! -e "$PKG/repo/.git"
           (cd "$PKG" && sha256sum -c --quiet MANIFEST.sha256)
           echo "Paket ok: $PKG"
+
+  # Offline-Installation: Snapshots neutraler Testprojekte unter Linux bauen ...
+  fixtures:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: tests/build-fixtures.sh "$RUNNER_TEMP/fixtures"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixture-snapshots
+          path: ${{ runner.temp }}/fixtures/*.zip
+          retention-days: 1
+          compression-level: 0
+
+  # ... und auf beiden Plattformen ohne erreichbaren Paketindex installieren
+  install-linux:
+    needs: fixtures
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: fixture-snapshots
+          path: pakete
+      - run: |
+          for z in pakete/*.zip; do unzip -q "$z" -d "$RUNNER_TEMP/pakete"; done
+          tests/test-install.sh "$RUNNER_TEMP/pakete"
+
+  install-windows:
+    needs: fixtures
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: fixture-snapshots
+          path: pakete
+      - name: install.ps1 testen
+        shell: cmd
+        env:
+          PYTHON: ${{ steps.python.outputs.python-path }}
+        run: powershell -ExecutionPolicy Bypass -File tests\test-install.ps1 -Zips pakete
