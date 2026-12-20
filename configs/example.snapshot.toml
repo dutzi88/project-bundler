@@ -36,6 +36,7 @@ python = true                  # requirements.txt bzw. pyproject.toml -> deps/py
 python_platforms = ["win_amd64"]  # zusaetzlich Wheels fuer Windows laden
 python_version = "3.12"        # Zielversion fuer python_platforms
 npm = true                     # package.json + package-lock.json -> deps/npm-cache/
+npm_platforms = ["win32-x64"]  # zusaetzlich npm-Binaerpakete fuer Windows laden
 # Eigene Befehle, laufen im Repo, $SNAPSHOT_DEPS_DIR zeigt auf deps/
 commands = [
   # "curl -L -o \"$SNAPSHOT_DEPS_DIR/tool.zip\" https://example.com/tool.zip",

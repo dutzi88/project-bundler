@@ -33,6 +33,7 @@ Vollständiges Beispiel: [`configs/example.snapshot.toml`](../configs/example.sn
 | `deps.python_platforms` | `[]` | zusätzliche Wheel-Plattformen, z. B. `["win_amd64", "macosx_11_0_arm64"]` |
 | `deps.python_version` | leer | Python-Zielversion für die Zusatzplattformen, z. B. `"3.12"` |
 | `deps.npm` | `true` | `npm ci` in `deps/npm-cache` (nur mit `package-lock.json`) |
+| `deps.npm_platforms` | `["win32-x64"]` | zusätzliche Plattformen für npm-Binärpakete (`<os>-<cpu>`), z. B. `"win32-arm64"`, `"darwin-arm64"` |
 | `deps.commands` | `[]` | eigene Shell-Befehle; `$SNAPSHOT_DEPS_DIR` zeigt auf `deps/` |
 
 ## Muster

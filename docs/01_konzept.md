@@ -25,7 +25,8 @@ flowchart TD
 2. **`repo/`:** Kopie der Dateien inklusive Ausführungsrechten. Symlinks werden aufgelöst, damit das
    ZIP auch unter Windows funktioniert.
 3. **`deps/`:** `pip download` für `requirements.txt` bzw. `pyproject.toml`, optional zusätzlich für
-   Windows; `npm ci` in einen Paket-Cache, wenn ein `package-lock.json` vorhanden ist; eigene Befehle.
+   Windows; `npm ci` in einen Paket-Cache, wenn ein `package-lock.json` vorhanden ist
+   (Binärpakete auch für Windows x64); eigene Befehle.
 4. **`install.sh` / `install.ps1`:** Ruft ein projekteigenes `install.sh`/`install.ps1` auf, sofern
    vorhanden, und installiert sonst aus `deps/` (Python in `repo/.venv`, npm offline).
 5. **`Gesamtdokumentation.pdf`:** pandoc wandelt jedes Dokument einzeln in HTML um, das Skript

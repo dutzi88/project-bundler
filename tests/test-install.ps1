@@ -77,6 +77,7 @@ Check 'Exitcode 0' ($r.Code -eq 0)
 Push-Location -LiteralPath (Join-Path $pkg 'repo')
 $code = "const p = require.resolve('is-number'); console.log(p); process.exit(p.startsWith(process.cwd()) && require('is-number')(5) ? 0 : 1)"
 Check 'Paket per require ladbar' ((Invoke-Native 'node' @('-e', $code)) -eq 0)
+Check 'Windows-Binaerpakete (esbuild, rollup) lauffaehig' ((Invoke-Native 'node' @('pruefe-binaerpakete.js')) -eq 0)
 Pop-Location
 
 Write-Host "`n=== Projekteigenes install.ps1"

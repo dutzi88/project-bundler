@@ -94,6 +94,8 @@ Version Standard, vor der Installation `PYTHON` auf den passenden Interpreter se
 | `WARNUNG: Moegliches Secret ausgeschlossen` | gewollt; falls die Datei harmlos ist: `[snapshot] allow = ["pfad"]` |
 | Windows-Installation: `No matching distribution` | Wheels nur für Linux geladen → `deps.python_platforms = ["win_amd64"]` und `python_version` setzen |
 | npm-Pakete fehlen | kein `package-lock.json` im Repo; einmal `npm install` ausführen und den Lockfile committen |
+| npm-Binärpaket fehlt auf dem Zielrechner (z. B. `@rollup/rollup-…`, `@esbuild/…`) | Plattform in `deps.npm_platforms` ergänzen und Snapshot neu bauen |
+| npm-Paket lädt beim Installieren selbst etwas herunter (z. B. Electron, Puppeteer) | liegt nicht im npm-Cache; Datei über `deps.commands` beilegen |
 | Mermaid-Diagramme als Code | Diagramme werden derzeit als Quelltext dargestellt |
 | Bild fehlt im PDF | Pfad muss relativ zum Dokument sein und auf eine Datei im Repo zeigen |
 | `… existiert und ist kein Snapshot-Ordner` | Zielordner enthält fremde Dateien; anderen `--out` wählen oder `--force` |

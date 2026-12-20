@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "is-number": "7.0.0"
+    "esbuild": "0.25.0",
+    "is-number": "7.0.0",
+    "rollup": "4.34.8"
   }
 }

@@ -11,5 +11,5 @@ for p in python pyproject npm; do
 done
 python-snapshot/repo/.venv/bin/python -c "import click, markupsafe._speedups"
 pyproject-snapshot/repo/.venv/bin/python -c "import demo_paket; assert demo_paket.ERGEBNIS == '&lt;ok&gt;'"
-(cd npm-snapshot/repo && node -e "if (!require('is-number')(5)) process.exit(1)")
+(cd npm-snapshot/repo && node -e "if (!require('is-number')(5)) process.exit(1)" && node pruefe-binaerpakete.js)
 echo "install.sh ok"

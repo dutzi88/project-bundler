@@ -74,6 +74,7 @@ DEFAULT_CONFIG: dict = {
         "python_platforms": [],
         "python_version": "",
         "npm": True,
+        "npm_platforms": ["win32-x64"],
         "commands": [],
     },
 }
@@ -625,15 +626,22 @@ def collect_deps(snap: Snapshot, deps_dir: Path, args: argparse.Namespace) -> li
             with tempfile.TemporaryDirectory() as tmp:
                 shutil.copy2(repo / "package.json", tmp)
                 shutil.copy2(repo / lock, tmp)
-                log("npm ci (Cache befuellen) …")
-                try:
-                    run([npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund", "--cache", str(cache)],
-                        cwd=Path(tmp), stdout=sys.stderr)
-                    shutil.rmtree(cache / "_logs", ignore_errors=True)
-                    notes.append("npm-Paketcache in deps/npm-cache/ (Installation: npm ci --offline)")
-                except (subprocess.CalledProcessError, FileNotFoundError) as e:
-                    warn(f"npm ci fehlgeschlagen: {e}")
-                    notes.append("FEHLER: npm-Abhaengigkeiten konnten nicht geladen werden.")
+                # npm laedt Binaerpakete (esbuild, rollup, …) nur fuer die angegebene Plattform und
+                # ueberspringt fehlende beim Offline-Installieren teils ohne Fehler: je Zielplattform ein Lauf
+                for plat in [None, *(cfg.get("npm_platforms") or [])]:
+                    label = plat or "aktuelle Plattform"
+                    cmd = [npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund", "--cache", str(cache)]
+                    if plat:
+                        os_name, _, cpu = plat.partition("-")
+                        cmd += [f"--os={os_name}", f"--cpu={cpu or 'x64'}"]
+                    log(f"npm ci ({label}, Cache befuellen) …")
+                    try:
+                        run(cmd, cwd=Path(tmp), stdout=sys.stderr)
+                        notes.append(f"npm-Pakete ({label}) in deps/npm-cache/ (Installation: npm ci --offline)")
+                    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+                        warn(f"npm ci ({label}) fehlgeschlagen: {e}")
+                        notes.append(f"FEHLER: npm-Pakete ({label}) konnten nicht geladen werden.")
+                shutil.rmtree(cache / "_logs", ignore_errors=True)
 
     # Eigene Befehle
     for cmd in cfg.get("commands") or []:
